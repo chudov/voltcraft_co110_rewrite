@@ -105,13 +105,15 @@ void startup_render(int preset)
 		break;
 	case SU_LO1:
 	case SU_LO2:
-		disp_co2(low, DISP_CO2_VALUE);
-		disp_rh_text('L', '0', true);
+		disp_co2_plain(low);
+		disp_rh_text('L', '0', false);
+		disp_empty_chart();
 		break;
 	case SU_HI1:
 	case SU_HI2:
-		disp_co2(high, DISP_CO2_VALUE);
-		disp_rh_text('H', 'I', true);
+		disp_co2_plain(high);
+		disp_rh_text('H', 'I', false);
+		disp_empty_chart();
 		break;
 	case SU_COUNT:
 		disp_startup_countdown(30 - (int)((su.now - su.entered) / 1000));

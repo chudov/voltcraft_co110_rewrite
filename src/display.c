@@ -86,6 +86,11 @@ void disp_co2(int ppm, enum disp_co2_mode mode)
 	lcd_set(LCD_SYM_M, true);
 }
 
+void disp_co2_plain(int ppm)
+{
+	put_uint(lcd_digits_co2, 4, CLAMP(ppm, 0, 9999), 1, -1);
+}
+
 void disp_co2_text(const char text[4])
 {
 	for (int i = 0; i < 4; i++) {
@@ -113,6 +118,12 @@ void disp_co2_countdown(int n)
 	lcd_set(LCD_SYM_M, true);
 }
 
+/* the chart part of every frame of the original when there are no measurements yet */
+void disp_empty_chart(void)
+{
+	disp_chart(NULL, 0, DISP_Q_CO2, false, -1, false, false);
+}
+
 /* start-up countdown frame of the original: the two digits without the CO2 / ppm legend, below an
  * empty CO2 chart (MIN and MAX 0, all row arrows, CO2, CHART and ppm markers, MIN/MAX arrows) */
 void disp_startup_countdown(int n)
@@ -122,7 +133,7 @@ void disp_startup_countdown(int n)
 	put_char(lcd_digits_co2[1], n >= 10 ? '0' + n / 10 : ' ', false);
 	put_char(lcd_digits_co2[2], '0' + n % 10, false);
 	put_char(lcd_digits_co2[3], ' ', false);
-	disp_chart(NULL, 0, DISP_Q_CO2, false, -1, false, false);
+	disp_empty_chart();
 }
 
 void disp_blank_co2(void)
