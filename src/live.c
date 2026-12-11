@@ -1,7 +1,8 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * CO-110 application, UI thread (= main thread). It owns the display and all UI state and is
  * driven by messages (app.h):
- *   keys               input.c      (GPIO interrupts + work item)
+ *   keys               input.c      (input subsystem callbacks: gpio-keys + longpress)
  *   SHT30 / CM1106S    sensor_tasks.c (one thread each, 4 s / 5 s)
  *   backlight, alarm   k_timers started and stopped here
  * The thread sleeps in k_msgq_get() with a 100 ms time-out, which is the tick for blinking,
@@ -73,6 +74,9 @@ static void handle(const struct msg *m, int64_t now)
 {
 	switch (m->type) {
 	case MSG_KEY:
+		if (startup_active()) {
+			break; /* the original ignores the keys during the start-up sequence */
+		}
 		wake_backlight();
 		if (!bl_on) {
 			break; /* the first key on a dark screen only wakes it */
@@ -87,6 +91,9 @@ static void handle(const struct msg *m, int64_t now)
 		break;
 
 	case MSG_COMBO:
+		if (startup_active()) {
+			break;
+		}
 		g_set.dark_mode = !g_set.dark_mode; /* stored, survives a power cycle */
 		co110_settings_save();
 		wake_backlight();
@@ -100,6 +107,12 @@ static void handle(const struct msg *m, int64_t now)
 		co110_ud.t_raw = m->a;
 		co110_ud.rh_raw = m->b;
 		co110_ud.th_valid = true;
+		co110_ud.th_error = false;
+		break;
+
+	case MSG_TH_LOST:
+		co110_ud.th_valid = false; /* no history samples while T/RH are unknown */
+		co110_ud.th_error = true;
 		break;
 
 	case MSG_CO2: {
@@ -125,6 +138,9 @@ static void handle(const struct msg *m, int64_t now)
 		break;
 
 	case MSG_BACKLIGHT_OFF:
+		if (k_timer_remaining_get(&bl_timer) > 0) {
+			break; /* stale: a key restarted the timer after this message was queued */
+		}
 		bl_timed = false;
 		break;
 

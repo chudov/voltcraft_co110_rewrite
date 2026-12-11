@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: BSD-3-Clause
 cmake_minimum_required(VERSION 3.20.0)
 
 # Out-of-tree board definition lives next to the application

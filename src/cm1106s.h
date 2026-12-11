@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * Cubic CM1106S CO2 sensor: driver specific parts of the Zephyr sensor API.
  * Standard parts: sensor_sample_fetch_chan() / sensor_channel_get(SENSOR_CHAN_CO2) in ppm,

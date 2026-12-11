@@ -1,6 +1,7 @@
+# SPDX-License-Identifier: BSD-3-Clause
 board:
   name: co110
   full_name: Voltcraft CO-110 CO2 monitor
-  vendor: zephyr
+  vendor: voltcraft
   socs:
     - name: stm32l431xx

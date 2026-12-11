@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * Segment map of the CO-110 LCD, measured on the real device with the
  * LCD bit-map test (frame buffer byte, bit). Generated from LED_mapping.txt.

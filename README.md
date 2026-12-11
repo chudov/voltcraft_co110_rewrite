@@ -7,6 +7,7 @@ Target: Zephyr 4.5.99, Windows, ST-Link + STM32CubeProgrammer.
 ## Build and flash
 
     cd C:\path\to\zephyrproject            (workspace, venv activated)
+    ./.venv/Scripts/activate.bat
     west build -b co110 C:\path\to\co110-zephyr -p auto
     set PATH=%PATH%;C:\Program Files\STMicroelectronics\STM32Cube\STM32CubeProgrammer\bin
     west flash --runner stm32cubeprogrammer
@@ -29,7 +30,9 @@ Restore the original firmware at any time (keep `co110_flash_full.bin`!):
   owns the display, the UI state, the settings and the history; redraws the LCD only on change.
 * State machines (Zephyr SMF): `src/ui.c` (hierarchical: all screens have the parent `S_SCREEN` that handles
   MENU = leave and the 60 s time-out) and `src/startup.c` (the 37 s start-up sequence, one state per step).
-* Sensor threads (`src/sensor_tasks.c`): SHT30 every 4 s, CM1106S every 5 s through the Zephyr sensor API
+* Sensor threads (`src/sensor_tasks.c`): SHT30 every 4 s (single-shot mode; after 5 failed measurements in a row the
+  display shows `Err` in the temperature and humidity fields, the history stops and the I2C bus is recovered, repeated
+  every further 5 failures; the first good measurement clears it), CM1106S every 5 s through the Zephyr sensor API
   (power cycle after 40 failed polls with `pm_device_action_run()` suspend/resume of the driver,
   400 ppm calibration on request of the UI with `SENSOR_ATTR_CALIBRATION`).
 * Keys (`src/input.c`): Zephyr input subsystem (`gpio-keys` + `zephyr,input-longpress`); callbacks post `MSG_KEY` / `MSG_COMBO`, UP/DOWN auto repeat and the UP+DOWN chord use delayable work items.
@@ -106,7 +109,10 @@ Last audit (all 191 names, Zephyr 4.5.99 tree): no clash. The only hits were the
 ## Project rule: debug in sleep
 Every firmware on this board must allow debugging in sleep, because NRST is not reachable and
 a locked-out chip can only be recovered via BOOT0. Verified on the device: `CONFIG_DEBUG=y` and
-`CONFIG_PM_DEVICE=y` in `prj.conf`. Never remove these two lines.
+`CONFIG_PM_DEVICE=y` in `prj.conf`. Never remove these two lines. `CONFIG_DEBUG=y` also selects the `-Og`
+optimisation. `CONFIG_PM_DEVICE` is also needed for the power cycle of the CM1106S (`pm_device_action_run()`).
+`CONFIG_STM32_ENABLE_DEBUG_SLEEP_STOP` was removed from the board defconfig on purpose; whether DEBUG and PM_DEVICE
+can be replaced by an explicit debug-in-sleep option has not been tested, try it only with BOOT0 recovery at hand.
 
 ## If the build complains
 * include `st/l4/stm32l431r(b-c)tx-pinctrl.dtsi` not found: list the names with
@@ -137,3 +143,6 @@ history and LED modules are replaced by stubs). native_sim needs Linux, so use W
 
 or run them on the nucleo board: `west build -b nucleo_h723zg tests/logic -p auto` and `west flash`
 (the results are printed on its serial console).
+
+## License
+BSD-3-Clause, see `LICENSE`. Every source file carries `SPDX-License-Identifier: BSD-3-Clause`.

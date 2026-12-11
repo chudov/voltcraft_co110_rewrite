@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef CHART_LEVEL_H_
 #define CHART_LEVEL_H_
 

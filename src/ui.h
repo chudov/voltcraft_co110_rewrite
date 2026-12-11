@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef UI_H_
 #define UI_H_
 
@@ -18,6 +19,7 @@ struct ui_data {
 	int t_raw;   /* 0.1 degC, without offset */
 	int rh_raw;  /* %, without offset */
 	bool th_valid;
+	bool th_error; /* the SHT30 stopped answering: Err in the temperature and humidity fields */
 	int hist[4][3][DISP_CHART_COLS]; /* [level][quantity][0 = newest], see history.h */
 	int hist_count[4];
 };

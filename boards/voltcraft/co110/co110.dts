@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /dts-v1/;
 #include <st/l4/stm32l431Xc.dtsi>
 #include <st/l4/stm32l431r(b-c)tx-pinctrl.dtsi>
@@ -12,6 +13,7 @@
 	chosen {
 		zephyr,sram = &sram0;
 		zephyr,flash = &flash0;
+		zephyr,code-partition = &code_partition;
 	};
 
 	aliases {
@@ -113,6 +115,12 @@
 		#address-cells = <1>;
 		#size-cells = <1>;
 
+		/* firmware: everything below the storage partition; an image that is too big fails to link */
+		code_partition: partition@0 {
+			label = "code";
+			reg = <0x00000000 DT_SIZE_K(224)>;
+		};
+
 		/* last 32 KB (16 pages of 2 KB): settings and trend logs (NVS) */
 		storage_partition: partition@38000 {
 			label = "storage";
@@ -185,6 +193,9 @@
 	pinctrl-0 = <&i2c2_scl_pb10 &i2c2_sda_pb11>;
 	pinctrl-names = "default";
 	clock-frequency = <I2C_BITRATE_STANDARD>;
+	/* bus recovery (CONFIG_I2C_STM32_BUS_RECOVERY): clock out a stuck slave */
+	scl-gpios = <&gpiob 10 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
+	sda-gpios = <&gpiob 11 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
 	status = "okay";
 
 	sht30: sht3xd@44 {

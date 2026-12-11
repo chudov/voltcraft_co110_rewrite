@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /* Stand-ins for the hardware dependent modules used by ui.c and startup.c. */
 #include <string.h>
 #include <zephyr/sys/util.h>

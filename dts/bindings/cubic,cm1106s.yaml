@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 description: |
   Cubic CM1106S NDIR CO2 sensor, UART interface (9600 8N1).
   Declare the node as a child of the UART it is connected to. The sensor supply

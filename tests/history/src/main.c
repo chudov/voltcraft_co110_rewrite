@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * Flash ring of the chart history: the storage functions are replaced by a table in RAM.
  * A "power cycle" is history_load() after the RAM columns have been wiped.

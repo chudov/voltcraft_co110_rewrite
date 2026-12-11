@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef DISPLAY_H_
 #define DISPLAY_H_
 
@@ -23,6 +24,7 @@ void disp_blank_co2(void);
 void disp_blank_temp(void);
 void disp_blank_rh(void);
 void disp_temp(int tenths, bool fahrenheit);   /* -99 .. 999 (tenths) */
+void disp_temp_text(const char text[3]);           /* three characters in the temperature digits, e.g. "Err" */
 void disp_rh(int percent);                      /* 0 .. 99 */
 
 /* chart and MIN/MAX numbers; values are CO2 ppm, RH % or tenths of a degree */

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /* Drawing layer of the CO-110 LCD, built on lcd_fb and the measured segment map. */
 #include <stdlib.h>
 #include <zephyr/sys/util.h>
@@ -26,6 +27,7 @@ static uint8_t glyph(char c)
 	case 'd': return 0x5E;
 	case 'o': return 0x5C;
 	case 'n': return 0x54;
+	case 'r': return 0x50;
 	case 'I': return 0x30;
 	default:  return 0x00;
 	}
@@ -170,6 +172,9 @@ static void put_tenths(const lcd_seg_t d[][8], int tenths)
 	bool neg = tenths < 0;
 	unsigned int v = abs(tenths);
 
+	if (neg && v > 99) {
+		v = 99; /* the sign takes the tens digit: -9.9 is the lowest value that fits */
+	}
 	if (v > 999) {
 		v = 999;
 	}
@@ -185,6 +190,13 @@ void disp_temp(int tenths, bool fahrenheit)
 	lcd_set(LCD_UNIT_DEG, true);
 	lcd_set(LCD_UNIT_C_D, !fahrenheit);
 	lcd_set(LCD_UNIT_F_G, fahrenheit);
+}
+
+void disp_temp_text(const char text[3])
+{
+	for (int i = 0; i < 3; i++) {
+		put_char(lcd_digits_temp[i], text[i], false);
+	}
 }
 
 void disp_rh(int percent)

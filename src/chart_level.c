@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #include "chart_level.h"
 
 int co110_chart_level(int vmin, int vmax, int value)

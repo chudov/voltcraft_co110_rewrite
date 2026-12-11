@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #include <zephyr/ztest.h>
 #include "alarm.h"
 #include "ui.h"
@@ -271,6 +272,44 @@ ZTEST(ui, test_down_cycles_charts_and_auto_state)
 	zassert_true(ev(EV_DOWN));                /* back to the CO2 chart */
 	zassert_false(ui_auto_cycle());
 	zassert_equal(ui_quantity(), DISP_Q_CO2);
+}
+
+ZTEST(ui, test_offset_cancelled_at_the_humidity_step_keeps_the_old_offset)
+{
+	co110_ud.th_valid = true;
+	co110_ud.t_raw = 215;
+	co110_ud.rh_raw = 45;
+	g_set.temp_offset = 3;
+
+	zassert_true(ev(EV_MENU_LONG));
+	zassert_equal(ui_current_screen(), UI_OFFSET);
+	zassert_true(ev(EV_UP));
+	zassert_true(ev(EV_UP));
+	zassert_true(ev(EV_ENTER));      /* temperature confirmed, now the humidity step */
+	zassert_true(ev(EV_MENU));       /* cancel */
+	zassert_equal(ui_current_screen(), UI_MAIN);
+	zassert_equal(g_set.temp_offset, 3, "the new temperature offset must not be kept");
+	zassert_equal(stub_save_count, 0);
+}
+
+ZTEST(ui, test_offset_applied_when_the_humidity_step_is_confirmed)
+{
+	co110_ud.th_valid = true;
+	co110_ud.t_raw = 215;
+	co110_ud.rh_raw = 45;
+	g_set.temp_offset = 3;           /* shown: 21.8, the editor starts there */
+	g_set.rh_offset = 0;
+
+	zassert_true(ev(EV_MENU_LONG));
+	zassert_true(ev(EV_UP));
+	zassert_true(ev(EV_UP));         /* 22.0 */
+	zassert_true(ev(EV_ENTER));
+	zassert_true(ev(EV_UP));         /* 46 % */
+	zassert_true(ev(EV_ENTER));
+	zassert_equal(ui_current_screen(), UI_MAIN);
+	zassert_equal(g_set.temp_offset, 5);
+	zassert_equal(g_set.rh_offset, 1);
+	zassert_equal(stub_save_count, 1);
 }
 
 ZTEST(ui, test_calibration_abort)

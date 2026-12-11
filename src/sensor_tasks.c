@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * Sensor threads. Both only talk to their sensor and post results to the UI thread.
  *   SHT30   every 4 s
@@ -14,6 +15,7 @@
 #include "watchdog.h"
 
 #define SHT_PERIOD_MS 4000
+#define SHT_RECOVER_FAILS 5 /* failed measurements in a row (20 s): report the loss, recover the bus */
 #define CO2_PERIOD_MS 5000
 #define CO2_MAX_FAILS 40
 #define POWER_OFF_MS 500
@@ -32,6 +34,7 @@ static void sht_thread(void *a, void *b, void *c)
 
 	int64_t next = k_uptime_get() + 500;
 	int fails = 0;
+	bool lost = false;
 	int wdt = co110_wdt_channel(15000);
 
 	while (1) {
@@ -43,10 +46,17 @@ static void sht_thread(void *a, void *b, void *c)
 
 		if (sht30_measure(&t, &h) == 0) {
 			fails = 0;
+			lost = false;
 			co110_post(MSG_TH, t, h);
-		} else if (++fails >= 5) {
-			sht30_recover_bus();
-			fails = 0;
+		} else {
+			fails++;
+			if (fails % SHT_RECOVER_FAILS == 0) {
+				if (!lost) {
+					lost = true;
+					co110_post(MSG_TH_LOST, 0, 0); /* Err on the display, history stops */
+				}
+				sht30_recover_bus(); /* again after every 5 further failures (20 s) */
+			}
 		}
 	}
 }

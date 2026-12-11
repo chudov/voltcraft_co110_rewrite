@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef BACKLIGHT_H_
 #define BACKLIGHT_H_
 

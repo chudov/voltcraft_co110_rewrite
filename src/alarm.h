@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef ALARM_H_
 #define ALARM_H_
 

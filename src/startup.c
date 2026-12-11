@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #include <zephyr/kernel.h>
 #include <zephyr/smf.h>
 #include "startup.h"

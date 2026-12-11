@@ -1,7 +1,10 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * SHT30 temperature/humidity through Zephyr's standard sensor driver
- * (compatible "sensirion,sht3xd", node `sht30` on I2C2 at 0x44). The driver does the
- * single-shot measurement and checks both CRC bytes.
+ * (compatible "sensirion,sht3xd", node `sht30` on I2C2 at 0x44). CONFIG_SHT3XD_SINGLE_SHOT_MODE
+ * makes every fetch a complete single-shot measurement (like the original firmware); the driver
+ * checks both CRC bytes. The bus recovery needs scl-gpios / sda-gpios on &i2c2 and
+ * CONFIG_I2C_STM32_BUS_RECOVERY.
  */
 #include <errno.h>
 #include <zephyr/kernel.h>

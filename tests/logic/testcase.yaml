@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: BSD-3-Clause
+tests:
+  co110.logic:
+    tags: co110
+    platform_allow:
+      - native_sim
+      - nucleo_h723zg
+    integration_platforms:
+      - native_sim

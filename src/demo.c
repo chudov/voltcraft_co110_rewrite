@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * Display demo: draws a typical CO-110 main screen with synthetic data.
  *   UP      next chart zoom (5 s, 5 min, 2 h, 0.5 d per division)

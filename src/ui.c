@@ -1,5 +1,6 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
- * UI state machine of the original firmware (see description.md, section 8):
+ * UI state machine of the original firmware (see docs/description.md, section 8):
  * main screen, menu (ALARM, PLANT, LOG, CALI, unit, ADV), offset calibration (MENU long).
  */
 #include <zephyr/kernel.h>
@@ -23,6 +24,7 @@ static int item = 1;
 static int edit_val;
 static int edit_phase;
 static int adv_low;
+static int pending_temp_offset; /* temperature offset, applied when the humidity step is confirmed */
 static int quantity = DISP_Q_CO2;
 static bool auto_cycle;   /* 4th DOWN state: CO2, RH and temperature charts follow each other */
 static int64_t cycle_next;
@@ -426,7 +428,7 @@ static enum smf_state_result offset_temp_run(void *x)
 	if (o->ev == EV_ENTER) {
 		int c = g_set.unit_f ? f_to_c(edit_val) : edit_val;
 
-		g_set.temp_offset = c - co110_ud.t_raw;
+		pending_temp_offset = c - co110_ud.t_raw;
 		return go(o, S_OFFSET_RH);
 	}
 	return SMF_EVENT_PROPAGATE;
@@ -449,6 +451,7 @@ static enum smf_state_result offset_rh_run(void *x)
 		return acted(o);
 	}
 	if (o->ev == EV_ENTER) {
+		g_set.temp_offset = pending_temp_offset;
 		g_set.rh_offset = edit_val - co110_ud.rh_raw;
 		co110_settings_save();
 		return go(o, S_MAIN);
@@ -557,9 +560,12 @@ void ui_render(int64_t now)
 			disp_temp(edit_val, g_set.unit_f);
 		}
 	} else if (co110_ud.th_valid) {
-		int t = t_corrected();
+		int t = (st == UI_OFFSET && edit_phase == 1) ? co110_ud.t_raw + pending_temp_offset
+							      : t_corrected();
 
 		disp_temp(unit ? c_to_f(t) : t, unit);
+	} else if (co110_ud.th_error) {
+		disp_temp_text("Err");
 	}
 
 	/* humidity */
@@ -575,6 +581,8 @@ void ui_render(int64_t now)
 		}
 	} else if (co110_ud.th_valid) {
 		disp_rh(rh_corrected());
+	} else if (co110_ud.th_error) {
+		disp_rh_text('E', 'r', false);
 	}
 
 	/* chart of the selected zoom level */

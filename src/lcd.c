@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * Bit-banged HT1621/HT1625-style LCD controller (VK1625), as used by the
  * original CO-110 firmware:

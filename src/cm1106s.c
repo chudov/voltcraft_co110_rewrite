@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * Cubic CM1106S CO2 sensor driver (UART, 9600 8N1), Zephyr sensor API.
  * Protocol: datasheet CM1106S-W V0.1 (2020-06-18), section "UART Communication Protocol".
@@ -119,7 +120,7 @@ static void cm1106s_flush(const struct device *dev)
 	uint8_t c;
 
 	uart_irq_rx_disable(cfg->uart);
-	while (uart_fifo_read(cfg->uart, &c, 1) > 0) {
+	while (uart_poll_in(cfg->uart, &c) == 0) { /* the RX interrupt is off, so polling is allowed */
 	}
 	ring_buf_reset(&data->rb);
 	k_sem_reset(&data->rx_sem);
@@ -374,10 +375,12 @@ static int cm1106s_pm_action(const struct device *dev, enum pm_device_action act
 		}
 		break;
 	case PM_DEVICE_ACTION_SUSPEND:
-		data->active = false;
-		uart_irq_rx_disable(cfg->uart);
 		if (cfg->supply != NULL) {
 			ret = regulator_disable(cfg->supply);
+		}
+		if (ret == 0) { /* stay active if the supply could not be switched off: the PM state does not change either */
+			data->active = false;
+			uart_irq_rx_disable(cfg->uart);
 		}
 		break;
 	default:

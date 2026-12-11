@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /*
  * Touch keys with the Zephyr input subsystem.
  *   devicetree: gpio-keys node "keys" (outputs of the capacitive controller, active low, debounced)
@@ -26,9 +27,15 @@ static const struct device *const longpress_dev = DEVICE_DT_GET(DT_NODELABEL(lon
 
 enum { KB_UP, KB_DOWN, KB_COUNT };
 
-static struct k_mutex in_lock;
-static struct k_work_delayable repeat_work[KB_COUNT];
-static struct k_work_delayable combo_work;
+static void repeat_fn(struct k_work *work);
+static void combo_fn(struct k_work *work);
+
+/* statically initialised: the callbacks may run before main() */
+static K_MUTEX_DEFINE(in_lock);
+static K_WORK_DELAYABLE_DEFINE(repeat_up_work, repeat_fn);
+static K_WORK_DELAYABLE_DEFINE(repeat_down_work, repeat_fn);
+static K_WORK_DELAYABLE_DEFINE(combo_work, combo_fn);
+static struct k_work_delayable *const repeat_work[KB_COUNT] = { &repeat_up_work, &repeat_down_work };
 static bool pressed[KB_COUNT];
 static bool fired[KB_COUNT];    /* auto repeat has produced events, no event on release */
 static bool suppress[KB_COUNT]; /* part of the UP + DOWN chord */
@@ -41,7 +48,7 @@ static enum ui_event up_down_event(int k)
 static void repeat_fn(struct k_work *work)
 {
 	struct k_work_delayable *dw = k_work_delayable_from_work(work);
-	int k = dw - repeat_work;
+	int k = (dw == repeat_work[KB_UP]) ? KB_UP : KB_DOWN;
 
 	k_mutex_lock(&in_lock, K_FOREVER);
 	if (pressed[k] && !suppress[k]) {
@@ -70,14 +77,14 @@ static void up_down_change(int k, bool down)
 	if (down) {
 		if (pressed[KB_UP] && pressed[KB_DOWN]) {
 			suppress[KB_UP] = suppress[KB_DOWN] = true;
-			k_work_cancel_delayable(&repeat_work[KB_UP]);
-			k_work_cancel_delayable(&repeat_work[KB_DOWN]);
+			k_work_cancel_delayable(repeat_work[KB_UP]);
+			k_work_cancel_delayable(repeat_work[KB_DOWN]);
 			k_work_reschedule(&combo_work, K_MSEC(COMBO_MS));
 		} else {
-			k_work_reschedule(&repeat_work[k], K_MSEC(REPEAT_START_MS));
+			k_work_reschedule(repeat_work[k], K_MSEC(REPEAT_START_MS));
 		}
 	} else {
-		k_work_cancel_delayable(&repeat_work[k]);
+		k_work_cancel_delayable(repeat_work[k]);
 		k_work_cancel_delayable(&combo_work);
 		if (!fired[k] && !suppress[k]) {
 			co110_post(MSG_KEY, up_down_event(k), 0);
@@ -133,12 +140,6 @@ INPUT_CALLBACK_DEFINE(DEVICE_DT_GET(DT_NODELABEL(longpress)), longpress_cb, NULL
 
 int co110_input_init(void)
 {
-	k_mutex_init(&in_lock);
-	for (int k = 0; k < KB_COUNT; k++) {
-		k_work_init_delayable(&repeat_work[k], repeat_fn);
-	}
-	k_work_init_delayable(&combo_work, combo_fn);
-
 	if (!device_is_ready(keys_dev) || !device_is_ready(longpress_dev)) {
 		return -ENODEV;
 	}

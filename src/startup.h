@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef STARTUP_H_
 #define STARTUP_H_
 

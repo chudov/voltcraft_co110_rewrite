@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef HISTORY_H_
 #define HISTORY_H_
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 identifier: co110
 name: Voltcraft CO-110
 type: mcu
@@ -5,7 +6,7 @@ arch: arm
 toolchain:
   - zephyr
   - gnuarmemb
-ram: 48
+ram: 64
 flash: 256
 supported:
   - gpio

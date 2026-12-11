@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 description: |
   Group of GPIO LEDs that can be dimmed. A software PWM timer (100 us step, 32 steps)
   runs inside the driver; the standard Zephyr LED API is used to set the brightness.

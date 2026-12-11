@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 /* Application side of the LEDs: standard Zephyr LED API (driver: led_swpwm.c). */
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>

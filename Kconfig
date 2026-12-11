@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 mainmenu "CO-110"
 
 choice APP_VARIANT

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef SETTINGS_H_
 #define SETTINGS_H_
 

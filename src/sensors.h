@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef SENSORS_H_
 #define SENSORS_H_
 

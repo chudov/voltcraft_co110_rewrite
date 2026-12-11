@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
 #ifndef APP_H_
 #define APP_H_
 
@@ -13,6 +14,7 @@ enum msg_type {
 	MSG_CO2_LOST,       /* no valid CO2 frame for 40 polls, the sensor is being power cycled */
 	MSG_BACKLIGHT_OFF,  /* 63 s timer expired */
 	MSG_ALARM_BEEP,     /* periodic alarm beep timer */
+	MSG_TH_LOST,        /* SHT30 does not answer: show Err, stop the history */
 	MSG_CALI_RESULT,    /* a = 1: the 400 ppm calibration was accepted, 0: the sensor did not confirm it */
 };
 
